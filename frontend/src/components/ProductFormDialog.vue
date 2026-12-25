@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import api from '@/api'
+import CategorySelect from '@/components/CategorySelect.vue'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { Category, Product } from '@/types'
 
@@ -84,13 +84,19 @@ async function save() {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>{{ product ? 'Edit product' : 'New product' }}</DialogTitle>
+        <DialogTitle>{{ product ? 'Edit product' : 'Add product' }}</DialogTitle>
         <DialogDescription>Fill in the product details and save.</DialogDescription>
       </DialogHeader>
 
       <form class="space-y-4" @submit.prevent="save">
         <div class="space-y-2">
-          <Label for="name">Name</Label>
+          <Label>Category <span class="text-destructive">*</span></Label>
+          <CategorySelect v-model="categoryId" :categories="categories" />
+          <p v-if="errors.category_id" class="text-sm text-destructive">{{ errors.category_id[0] }}</p>
+        </div>
+
+        <div class="space-y-2">
+          <Label for="name">Name <span class="text-destructive">*</span></Label>
           <Input id="name" v-model="name" />
           <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
         </div>
@@ -102,24 +108,9 @@ async function save() {
         </div>
 
         <div class="space-y-2">
-          <Label for="price">Price</Label>
+          <Label for="price">Price <span class="text-destructive">*</span></Label>
           <Input id="price" v-model="price" type="number" step="0.01" min="0" />
           <p v-if="errors.price" class="text-sm text-destructive">{{ errors.price[0] }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>Category</Label>
-          <Select v-model="categoryId">
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Select a category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="category in categories" :key="category.id" :value="String(category.id)">
-                {{ category.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <p v-if="errors.category_id" class="text-sm text-destructive">{{ errors.category_id[0] }}</p>
         </div>
 
         <DialogFooter>
