@@ -12,7 +12,7 @@ class ProductController extends Controller
 {
     public function index(): JsonResponse
     {
-        $products = Product::with('category')->latest()->get();
+        $products = Product::with('category')->orderByDesc('id')->paginate(5);
 
         return response()->json($products);
     }

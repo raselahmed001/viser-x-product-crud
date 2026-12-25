@@ -23,6 +23,10 @@ const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const loading = ref(true)
 
+const page = ref(1)
+const lastPage = ref(1)
+const total = ref(0)
+
 const formOpen = ref(false)
 const editingProduct = ref<Product | null>(null)
 
@@ -30,8 +34,30 @@ const productToDelete = ref<Product | null>(null)
 const deleteOpen = ref(false)
 
 async function loadProducts() {
-  const response = await api.get('/products')
-  products.value = response.data
+  const response = await api.get('/products', { params: { page: page.value } })
+  const result = response.data
+
+  if (result.data.length === 0 && result.last_page > 0 && page.value > result.last_page) {
+    page.value = result.last_page
+    return loadProducts()
+  }
+
+  products.value = result.data
+  page.value = result.current_page
+  lastPage.value = result.last_page
+  total.value = result.total
+}
+
+function goToPage(newPage: number) {
+  page.value = newPage
+  loadProducts()
+}
+
+function onSaved() {
+  if (!editingProduct.value) {
+    page.value = 1
+  }
+  loadProducts()
 }
 
 async function loadCategories() {
@@ -110,6 +136,14 @@ onMounted(async () => {
           </TableRow>
         </TableBody>
       </Table>
+
+      <div v-if="total > 0" class="flex items-center justify-between pt-4">
+        <p class="text-sm text-muted-foreground">Page {{ page }} of {{ lastPage }} &middot; {{ total }} products</p>
+        <div class="space-x-2">
+          <Button variant="outline" size="sm" :disabled="page <= 1" @click="goToPage(page - 1)">Previous</Button>
+          <Button variant="outline" size="sm" :disabled="page >= lastPage" @click="goToPage(page + 1)">Next</Button>
+        </div>
+      </div>
     </CardContent>
   </Card>
 
@@ -117,7 +151,7 @@ onMounted(async () => {
     v-model:open="formOpen"
     :product="editingProduct"
     :categories="categories"
-    @saved="loadProducts"
+    @saved="onSaved"
   />
 
   <AlertDialog v-model:open="deleteOpen">
