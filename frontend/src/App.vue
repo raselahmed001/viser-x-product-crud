@@ -22,7 +22,24 @@ async function logout() {
   <div class="min-h-screen bg-muted/40">
     <header v-if="isLoggedIn() && route.name !== 'login'" class="border-b bg-background">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <span class="font-semibold">Product Manager</span>
+        <nav class="flex items-center gap-6 text-sm">
+          <span class="font-semibold">Product Manager</span>
+          <router-link
+            to="/"
+            class="text-muted-foreground hover:text-foreground"
+            active-class="font-medium !text-foreground"
+            exact-active-class="font-medium !text-foreground"
+          >
+            Products
+          </router-link>
+          <router-link
+            to="/categories"
+            class="text-muted-foreground hover:text-foreground"
+            active-class="font-medium !text-foreground"
+          >
+            Categories
+          </router-link>
+        </nav>
         <Button variant="outline" size="sm" @click="logout">Logout</Button>
       </div>
     </header>
