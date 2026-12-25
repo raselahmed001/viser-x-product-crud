@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -16,9 +16,9 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ProductRequest $request): JsonResponse
     {
-        $product = Product::create($this->validated($request));
+        $product = Product::create($request->validated());
 
         return response()->json($product->load('category'), 201);
     }
@@ -28,9 +28,9 @@ class ProductController extends Controller
         return response()->json($product->load('category'));
     }
 
-    public function update(Request $request, Product $product): JsonResponse
+    public function update(ProductRequest $request, Product $product): JsonResponse
     {
-        $product->update($this->validated($request));
+        $product->update($request->validated());
 
         return response()->json($product->load('category'));
     }
@@ -40,15 +40,5 @@ class ProductController extends Controller
         $product->delete();
 
         return response()->json(['message' => 'Product deleted']);
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
-        ]);
     }
 }
